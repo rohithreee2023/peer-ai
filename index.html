@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ScholarAI - Peer Review Assistant</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Merriweather:wght@300;400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Include Google Generative AI SDK (Demo Purposes) -->
+    <script type="importmap">
+      {
+        "imports": {
+          "@google/generative-ai": "https://esm.run/@google/generative-ai"
+        }
+      }
+    </script>
+</head>
+<body class="light-theme">
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <i class="fa-solid fa-microscope text-primary"></i>
+                <h2>ScholarAI</h2>
+            </div>
+            <nav class="nav-menu">
+                <a href="#" class="active"><i class="fa-solid fa-file-arrow-up"></i> New Review</a>
+                <a href="#"><i class="fa-solid fa-clock-rotate-left"></i> History</a>
+                <a href="#"><i class="fa-solid fa-chart-pie"></i> Analytics</a>
+                <a href="#"><i class="fa-solid fa-gear"></i> Settings</a>
+            </nav>
+            <div class="sidebar-help">
+                <i class="fa-solid fa-circle-info"></i>
+                <p>Support human reviewers by identifying methodology gaps and parsing stats instantly.</p>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="topbar">
+                <div class="page-title">
+                    <h1>New Manuscript Analysis</h1>
+                </div>
+                <div class="user-actions">
+                    <div class="api-key-container">
+                        <input type="password" id="geminiApiKey" placeholder="Enter Gemini API Key (optional)" class="input-light">
+                    </div>
+                    <button class="btn btn-icon"><i class="fa-solid fa-bell"></i></button>
+                    <div class="avatar">Rev</div>
+                </div>
+            </header>
+
+            <div class="content-body">
+                <!-- Input Section -->
+                <div class="card shadow-sm mb-4" id="uploadSection">
+                    <div class="card-header">
+                        <h3><i class="fa-solid fa-upload"></i> Upload or Paste Manuscript</h3>
+                    </div>
+                    <div class="card-body">
+                        <p class="text-secondary mb-3">Paste the abstract, methodology, and conclusion of the scientific manuscript for rapid AI evaluation.</p>
+                        <textarea id="manuscriptText" class="form-control" rows="8" placeholder="Title: The impact of X on Y...&#10;Abstract: ...&#10;Methodology: We conducted a randomized trial with n=50...&#10;Results: p-value was 0.04..."></textarea>
+                        
+                        <div class="action-row mt-3">
+                            <button id="analyzeBtn" class="btn btn-primary"><i class="fa-solid fa-wand-magic-sparkles"></i> Analyze Manuscript</button>
+                            <button id="demoBtn" class="btn btn-outline">Load Sample Text</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Processing State -->
+                <div id="processingSection" class="hidden text-center py-5">
+                    <div class="spinner mb-3"></div>
+                    <h3 id="loadingText" class="text-primary">Analyzing Methodology...</h3>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar" id="progressBar"></div>
+                    </div>
+                    <ul class="loading-steps mt-4 text-left">
+                        <li id="step1" class="active"><i class="fa-solid fa-circle-notch fa-spin"></i> Reading text & identifying domain</li>
+                        <li id="step2" class="pending"><i class="fa-regular fa-circle"></i> Evaluating statistical analysis</li>
+                        <li id="step3" class="pending"><i class="fa-regular fa-circle"></i> Checking methodology soundness</li>
+                        <li id="step4" class="pending"><i class="fa-regular fa-circle"></i> Generating constructive feedback</li>
+                    </ul>
+                </div>
+
+                <!-- Results Section -->
+                <div id="resultsSection" class="hidden">
+                    <div class="grid-2-col mb-4">
+                        <!-- Score Card -->
+                        <div class="card shadow-sm score-card">
+                            <div class="score-circle">
+                                <svg viewBox="0 0 36 36" class="circular-chart">
+                                    <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                    <path class="circle" stroke-dasharray="85, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                    <text x="18" y="20.35" class="percentage">85</text>
+                                </svg>
+                            </div>
+                            <div class="score-details">
+                                <h3>Methodology Score</h3>
+                                <p class="text-secondary">Appears fundamentally sound, but minor issues detected.</p>
+                                <div class="badges mt-2">
+                                    <span class="badge badge-success"><i class="fa-solid fa-check"></i> High Originality</span>
+                                    <span class="badge badge-warning"><i class="fa-solid fa-triangle-exclamation"></i> Low Sample Size</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Stats check -->
+                        <div class="card shadow-sm">
+                            <div class="card-header">
+                                <h3><i class="fa-solid fa-chart-simple text-primary"></i> Statistical Evaluation</h3>
+                            </div>
+                            <div class="card-body">
+                                <ul class="eval-list">
+                                    <li><i class="fa-solid fa-check-circle text-success"></i> <strong>Tests Selected:</strong> Appropriate (ANOVA applied correctly).</li>
+                                    <li><i class="fa-solid fa-exclamation-circle text-warning"></i> <strong>P-Values:</strong> Borderline significance (p=0.045). Requires careful interpretation.</li>
+                                    <li><i class="fa-solid fa-xmark-circle text-danger"></i> <strong>Effect Size:</strong> Missing. The authors failed to report Cohen's d or similar metric.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- AI Generated Report -->
+                    <div class="card shadow-sm review-card">
+                        <div class="card-header d-flex justify-between">
+                            <h3><i class="fa-solid fa-file-signature text-primary"></i> Constructive Feedback Report</h3>
+                            <button class="btn btn-sm btn-outline"><i class="fa-solid fa-download"></i> Export PDF</button>
+                        </div>
+                        <div class="card-body paper-preview">
+                            <div id="aiResponseContent">
+                                <!-- Response injected here -->
+                                <div class="placeholder-glow">
+                                    <div class="ph-line"></div>
+                                    <div class="ph-line width-80"></div>
+                                    <div class="ph-line width-90"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Injecting modern module script -->
+    <script type="module" src="app.js"></script>
+</body>
+</html>
